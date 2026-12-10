@@ -2,7 +2,8 @@
 // Repo checks, run in CI and before every push. Exit 1 on any error.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, readJson, listSkills, parseFrontmatter } from './lib.mjs';
+import { ROOT, readJson, listSkills, parseFrontmatter, walkFiles } from './lib.mjs';
+import { transformText } from './transform.mjs';
 
 const errors = [];
 const warnings = [];
@@ -45,15 +46,51 @@ for (const s of skills) {
   }
 }
 
-// 5. Every skill the router names exists here or in gstack.
+// 5. Dedupe record: cuts are really gone, redirects land on installed skills, no kept file still points at a cut one.
+const dedupe = readJson('profiles/dedupe.json');
+const gstackInstalled = new Set([...gstackNames].filter((n) => n !== 'gstack' && !dedupe.gstack.exclude.includes(n)));
+const installed = new Set([...local, ...gstackInstalled]);
+const cutNames = new Set();
+const localCutNames = new Set();
+for (const c of dedupe.clusters) {
+  for (const k of c.keep) if (!k.includes(' ') && !installed.has(k)) err(`dedupe: "${c.job}" keeps "${k}", which is not installed`);
+  for (const entry of c.cut) {
+    const [pack, name] = entry.split(':');
+    cutNames.add(name);
+    if (pack === 'gstack') {
+      if (gstackInstalled.has(name)) err(`dedupe: gstack "${name}" is cut but still selected for install`);
+      if (!gstackNames.has(name) && !dedupe.gstack.removeAfterSetup.includes(name)) err(`dedupe: gstack "${name}" does not exist upstream`);
+    } else {
+      localCutNames.add(name);
+      if (local.has(name)) err(`dedupe: "${name}" is cut but still in skills/`);
+    }
+  }
+}
+for (const [from, to] of Object.entries(dedupe.redirects)) {
+  if (!cutNames.has(from)) err(`dedupe: redirect from "${from}", which is not a cut skill`);
+  if (!installed.has(to)) err(`dedupe: redirect "${from}" -> "${to}", which is not installed`);
+}
+for (const n of local) if (gstackInstalled.has(n)) err(`"${n}" installs from two packs`);
+// gstack's cut names (learn, guard, codex) are ordinary words, so only pack-specific names are scanned.
+const cutRe = new RegExp(`(?<![\\w-])(${[...localCutNames].filter((n) => n !== 'astack').join('|')})(?![\\w-])`);
+for (const s of skills) {
+  for (const file of walkFiles(s.dir)) {
+    if (!/\.(md|ts|py|json|ya?ml)$/.test(file)) continue;
+    const text = transformText(fs.readFileSync(file, 'utf8'), { source: s.source, skillDir: '/x', root: '/r', localNames: local });
+    const m = text.match(cutRe);
+    if (m) err(`${path.relative(ROOT, file)} still references cut skill "${m[1]}"`);
+  }
+}
+
+// 6. Every skill the router names is installed.
 const router = fs.readFileSync(path.join(ROOT, 'skills', 'stack', 'SKILL.md'), 'utf8');
 for (const m of router.matchAll(/`\/?([a-z][a-z0-9-]+)`/g)) {
   const n = m[1];
   if (['stack'].includes(n)) continue;
-  if (!local.has(n) && !gstackNames.has(n)) err(`router names "${n}", which is not installed by any pack`);
+  if (!installed.has(n)) err(`router names "${n}", which zstack does not install`);
 }
 
-// 6. Overlays target real skills.
+// 7. Overlays target real skills.
 for (const f of fs.readdirSync(path.join(ROOT, 'overlays'))) {
   const n = f.replace(/\.md$/, '');
   if (!local.has(n)) err(`overlays/${f} targets unknown skill "${n}"`);

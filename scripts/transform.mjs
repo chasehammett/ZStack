@@ -2,7 +2,11 @@
 // everything zstack changes about them lives here or in overlays/.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT } from './lib.mjs';
+import { ROOT, readJson } from './lib.mjs';
+
+// Skills cut as duplicates (profiles/dedupe.json) -> the skill that now does their job.
+const REDIRECTS = readJson('profiles/dedupe.json').redirects;
+const REDIRECT_RE = new RegExp(`(?<![\\w-])(${Object.keys(REDIRECTS).join('|')})(?![\\w-])`, 'g');
 
 const MAYANK_PLUGINS = ['dev', 'ccimprove', 'think'];
 
@@ -26,6 +30,9 @@ export function transformText(text, { source, skillDir, root, localNames }) {
     const target = `${root.replace(/\/$/, '')}/`;
     out = out.replace(/~\/\.agents\/skills\//g, target);
   }
+
+  // Point references at cut duplicates to the skill that replaced them.
+  out = out.replace(REDIRECT_RE, (m, name) => REDIRECTS[name]);
 
   return out;
 }

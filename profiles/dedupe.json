@@ -1,0 +1,105 @@
+{
+  "_rule": "One skill per job. Every unique skill from every pack stays. When two skills do the same job, the stronger one is kept, the other is not installed, and anything the loser did better is grafted into skills/stack (the router) or an overlay. validate.mjs enforces this file.",
+  "clusters": [
+    {
+      "job": "Entry router: decide which skill runs",
+      "keep": ["stack"],
+      "cut": ["pstack:poteto-help", "astack:astack", "gstack:_gstack-command"],
+      "why": "Four routers competing to run first. stack merges astack's SMALL/MEDIUM/LARGE sizing with one owner per stage across all packs. poteto-mode stays: it is pstack's working style and playbooks, not a router.",
+      "grafted": ["astack sizing and announce block", "gstack routing coverage"]
+    },
+    {
+      "job": "Scope an idea into an issue-shaped spec before coding",
+      "keep": ["office-hours", "spec"],
+      "cut": ["astack:astack-brainstorm"],
+      "why": "office-hours covers is-this-worth-building with anti-sycophancy; spec turns intent into a backlog-ready issue with acceptance criteria, file tables and rollback. astack-brainstorm did both at lower depth.",
+      "grafted": ["astack's repo reality check (AGENTS.md, CONTEXT.md, ARCHITECTURE.md, decisions) is now step 1 of the router"]
+    },
+    {
+      "job": "Implement and debug a clear request",
+      "keep": ["stack", "poteto-mode playbooks"],
+      "cut": ["astack:astack-work"],
+      "why": "astack-work was a second router into implement, debug, TDD, subagents and worktrees. The router plus pstack's bug-fix, investigation and perf-issue playbooks cover it with more depth."
+    },
+    {
+      "job": "Review a diff",
+      "keep": ["review", "interrogate"],
+      "cut": ["astack:astack-review", "mstack:code-review-iterative", "gstack:codex", "gstack:claude-code"],
+      "why": "gstack review is the deepest diff reviewer and already runs an outside-model pass when Codex is set up. interrogate is the proof-backed adversarial pass. The others were the same job: a single-model review, a three-persona loop, and two second-opinion wrappers.",
+      "grafted": ["code-review-iterative's converging loop: up to 4 rounds, each fixing a higher severity floor"]
+    },
+    {
+      "job": "Review a design doc or plan",
+      "keep": ["autoplan", "plan-eng-review", "plan-ceo-review", "plan-design-review", "plan-devex-review"],
+      "cut": ["mstack:design-review-iterative"],
+      "why": "plan-eng-review reviews architecture, data flow, edge cases and tests; autoplan chains all four reviews.",
+      "grafted": ["the same converging-round loop for plan reviews"]
+    },
+    {
+      "job": "Test the product",
+      "keep": ["qa", "qa-only"],
+      "cut": ["astack:astack-qa"],
+      "why": "gstack qa drives a real browser, API or CLI and fixes; qa-only reports without fixing. gstack qa has no report-only mode, so the pair is one job split by action, not a duplicate.",
+      "grafted": ["astack-qa's explicit grading rubric before testing"]
+    },
+    {
+      "job": "Ship, merge and close out work",
+      "keep": ["ship", "land-and-deploy"],
+      "cut": ["astack:astack-ship", "mstack:finish-work-on-local-worktree"],
+      "why": "ship runs tests, review, VERSION and CHANGELOG and opens the PR; land-and-deploy merges and verifies production.",
+      "grafted": ["astack-ship's rule: every ship-ready claim cites fresh verification output"]
+    },
+    {
+      "job": "Checkpoint, pause and resume work",
+      "keep": ["context-save", "context-restore", "recall"],
+      "cut": ["mstack:safe-pause", "mstack:safe-resume"],
+      "why": "context-save and context-restore are the explicit checkpoint pair; recall rebuilds context from chat history when no checkpoint exists. safe-pause and safe-resume assumed mstack's coordinator and lander sessions.",
+      "grafted": ["safe-pause's stop rules: freeze new work, let subagents finish their unit, commit a labelled wip(pause) commit, push nothing"]
+    },
+    {
+      "job": "Catch the user up",
+      "keep": ["ketchup"],
+      "cut": ["pstack:ketchup-video", "mstack:complete-status", "mstack:summarize-this-session"],
+      "why": "ketchup lists what changed and every item waiting on the user. The video variant, the multi-project status report and the session recap repeat it."
+    },
+    {
+      "job": "Capture what was learned",
+      "keep": ["astack-compound", "reflect", "correct"],
+      "cut": ["astack:astack-skills", "gstack:learn"],
+      "why": "One home per kind of lesson: astack-compound writes repo knowledge after a success, reflect edits skills from the transcript, correct turns repeated mistakes into checks. astack-skills kept a parallel lessons.md per skill and gstack learn a separate learnings store."
+    },
+    {
+      "job": "Turn repeated work into a skill",
+      "keep": ["surface-usage-patterns", "automate-me", "write-skill", "skillify"],
+      "cut": ["mstack:make-repeatable"],
+      "why": "surface-usage-patterns finds the repeats across sessions, automate-me captures working style, write-skill writes and slims any skill, skillify saves a browser scrape. make-repeatable did a thinner version of the first and third."
+    },
+    {
+      "job": "Divergent ideas and what to build next",
+      "keep": ["office-hours", "plan-ceo-review", "swarm", "arena"],
+      "cut": ["mstack:adhd", "mstack:next-idea"],
+      "why": "office-hours and plan-ceo-review cover what to build and thinking bigger; swarm and arena cover parallel exploration.",
+      "grafted": ["adhd's cognitive frames for a divergent swarm (regulator, biology, speedrunner, 10-year-old, $0 budget)"]
+    },
+    {
+      "job": "Safety modes",
+      "keep": ["careful", "freeze", "unfreeze"],
+      "cut": ["gstack:guard"],
+      "why": "guard is careful plus freeze in one command."
+    }
+  ],
+  "redirects": {
+    "astack-brainstorm": "spec",
+    "astack-work": "stack",
+    "astack-review": "review",
+    "astack-qa": "qa",
+    "astack-ship": "ship",
+    "astack-skills": "correct"
+  },
+  "gstack": {
+    "packs": ["core"],
+    "exclude": ["codex", "claude-code", "guard", "learn"],
+    "removeAfterSetup": ["_gstack-command"],
+    "note": "install.mjs passes --pack core --include <every other gstack skill except exclude>. gstack skills read each other from the gstack checkout, so leaving a skill unlinked does not break the ones that call it."
+  }
+}

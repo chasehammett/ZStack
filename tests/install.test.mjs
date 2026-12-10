@@ -34,32 +34,59 @@ test('installs every skill and both agents for Claude Code', () => {
   assert.equal(Object.keys(manifest.skills).length, countSkills());
 });
 
-test('install-time rewrites leave no plugin-only paths behind', () => {
+test('install-time rewrites leave no plugin-only paths or cut-skill references behind', () => {
   const home = tmpHome();
   run(home);
   const root = path.join(home, '.claude', 'skills');
-  const pause = fs.readFileSync(path.join(root, 'safe-pause', 'SKILL.md'), 'utf8');
-  assert.ok(!pause.includes('CLAUDE_PLUGIN_ROOT'));
-  assert.ok(pause.includes(path.join(root, 'safe-pause', 'scripts', 'pause_state.py')));
-  assert.ok(!/\/dev:safe-resume/.test(pause));
   const card = fs.readFileSync(path.join(root, 'decision-card', 'SKILL.md'), 'utf8');
   assert.ok(!card.includes('CLAUDE_PLUGIN_ROOT'));
+  assert.ok(card.includes(path.join(root, 'decision-card', 'scripts', 'decision_card_check.py')));
   const docs = fs.readFileSync(path.join(root, 'astack-docs', 'SKILL.md'), 'utf8');
   assert.ok(docs.includes(`${root}/astack-docs/lint/lint.ts`));
+  const cleanup = fs.readFileSync(path.join(root, 'astack-cleanup', 'SKILL.md'), 'utf8');
+  assert.doesNotMatch(cleanup, /astack-(brainstorm|work|review)\b/);
+  assert.match(cleanup, /`spec`/);
+  const compound = fs.readFileSync(path.join(root, 'astack-compound', 'SKILL.md'), 'utf8');
+  assert.match(compound, /use `correct` instead/);
   const agent = fs.readFileSync(path.join(home, '.claude', 'agents', 'poteto-agent.md'), 'utf8');
   assert.match(agent, /^model: inherit$/m);
   const mode = fs.readFileSync(path.join(root, 'poteto-mode', 'SKILL.md'), 'utf8');
   assert.ok(mode.includes('## zstack mapping'));
 });
 
-test('copied helper scripts run', () => {
+test('no skill cut as a duplicate gets installed', () => {
   const home = tmpHome();
   run(home);
   const root = path.join(home, '.claude', 'skills');
-  for (const s of ['safe-pause/scripts/pause_state.py', 'decision-card/scripts/decision_card_check.py']) {
-    const r = spawnSync('python3', [path.join(root, s), '--help'], { encoding: 'utf8' });
-    assert.equal(r.status, 0, `${s}: ${r.stderr}`);
+  const dedupe = JSON.parse(fs.readFileSync(path.join(ROOT, 'profiles', 'dedupe.json'), 'utf8'));
+  for (const c of dedupe.clusters) {
+    for (const entry of c.cut) {
+      const name = entry.split(':')[1];
+      assert.ok(!fs.existsSync(path.join(root, name)), `${name} should not be installed`);
+    }
   }
+});
+
+test('gstack gets core plus every non-duplicate skill, and its router alias is removed', () => {
+  const home = tmpHome();
+  const env = { ...process.env, HOME: home };
+  const r = spawnSync(process.execPath, [INSTALL, '--home', home, '--dry-run'], { encoding: 'utf8', env });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const line = r.stdout.split('\n').find((l) => l.startsWith('gstack: ./setup'));
+  assert.ok(line, r.stdout);
+  assert.match(line, /--pack core --include \S+/);
+  const include = line.match(/--include (\S+)/)[1].split(',');
+  for (const cut of ['codex', 'claude-code', 'guard', 'learn']) assert.ok(!include.includes(cut), `${cut} must not be included`);
+  for (const want of ['context-save', 'spec', 'land-and-deploy', 'qa-only', 'browse']) assert.ok(include.includes(want), `${want} missing`);
+  assert.match(r.stdout, /would remove duplicate .*_gstack-command/);
+});
+
+test('copied helper script runs', () => {
+  const home = tmpHome();
+  run(home);
+  const script = path.join(home, '.claude', 'skills', 'decision-card', 'scripts', 'decision_card_check.py');
+  const r = spawnSync('python3', [script, '--help'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
 });
 
 test('never overwrites a folder it did not install, unless --replace', () => {
@@ -95,8 +122,8 @@ test('--source and --skill narrow the install; router always comes along', () =>
   assert.ok(dirs.includes('stack'));
   assert.ok(dirs.every((d) => d === 'stack' || d.startsWith('astack-')));
   const home2 = tmpHome();
-  run(home2, '--skill', 'adhd,tdd');
-  assert.deepEqual(fs.readdirSync(path.join(home2, '.claude', 'skills')).filter((d) => !d.startsWith('.')).sort(), ['adhd', 'stack', 'tdd']);
+  run(home2, '--skill', 'decision-card,tdd');
+  assert.deepEqual(fs.readdirSync(path.join(home2, '.claude', 'skills')).filter((d) => !d.startsWith('.')).sort(), ['decision-card', 'stack', 'tdd']);
 });
 
 test('shared .agents root is written once for codex, opencode, pi and grok', () => {
@@ -111,9 +138,9 @@ test('shared .agents root is written once for codex, opencode, pi and grok', () 
 test('--project installs into the project folder', () => {
   const home = tmpHome();
   const proj = fs.mkdtempSync(path.join(os.tmpdir(), 'zstack-proj-'));
-  const { code } = run(home, '--project', proj, '--skill', 'adhd');
+  const { code } = run(home, '--project', proj, '--skill', 'decision-card');
   assert.equal(code, 0);
-  assert.ok(fs.existsSync(path.join(proj, '.claude', 'skills', 'adhd', 'SKILL.md')));
+  assert.ok(fs.existsSync(path.join(proj, '.claude', 'skills', 'decision-card', 'SKILL.md')));
   assert.ok(!fs.existsSync(path.join(home, '.claude', 'skills')));
 });
 

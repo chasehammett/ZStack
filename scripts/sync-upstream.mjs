@@ -77,11 +77,13 @@ function snapshotGstack(key, cfg) {
     const m = f.match(/^([^/]+)\/SKILL\.md(\.tmpl)?$/);
     if (m) names.add(m[1]);
   }
+  const packs = JSON.parse(git(src, 'show', 'FETCH_HEAD:packs/skill-packs.json')).packs;
+  const packMap = Object.fromEntries(Object.entries(packs).filter(([, p]) => p.skills).map(([k, p]) => [k, p.skills]));
   const license = git(src, 'show', 'FETCH_HEAD:LICENSE');
   fs.writeFileSync(path.join(ROOT, 'licenses', `${key}.LICENSE`), `${license}\n`);
   fs.writeFileSync(
     path.join(ROOT, 'profiles', 'gstack-skills.json'),
-    `${JSON.stringify({ ref: cfg.ref, skills: [...names].sort() }, null, 2)}\n`,
+    `${JSON.stringify({ ref: cfg.ref, skills: [...names].sort(), packs: packMap }, null, 2)}\n`,
   );
   console.log(`${key}: ${names.size} skill names snapshotted at ${cfg.ref.slice(0, 7)}`);
 }

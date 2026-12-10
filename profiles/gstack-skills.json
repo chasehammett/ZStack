@@ -68,5 +68,89 @@
     "ubicloud",
     "unfreeze",
     "write-skill"
-  ]
+  ],
+  "packs": {
+    "core": [
+      "office-hours",
+      "autoplan",
+      "plan-ceo-review",
+      "plan-eng-review",
+      "review",
+      "qa",
+      "ship",
+      "careful",
+      "freeze",
+      "unfreeze"
+    ],
+    "design": [
+      "design-consultation",
+      "design-html",
+      "design-motion",
+      "design-review",
+      "design-shotgun",
+      "design-taste",
+      "plan-design-review"
+    ],
+    "ios": [
+      "ios-clean",
+      "ios-design-review",
+      "ios-fix",
+      "ios-qa",
+      "ios-sync"
+    ],
+    "browser": [
+      "browse",
+      "open-gstack-browser",
+      "pair-agent",
+      "scrape",
+      "setup-browser-cookies",
+      "skillify"
+    ],
+    "release": [
+      "build-check",
+      "canary",
+      "document-release",
+      "gstack-upgrade",
+      "land-and-deploy",
+      "landing-report",
+      "modernize",
+      "setup-deploy"
+    ],
+    "ops": [
+      "benchmark",
+      "benchmark-models",
+      "captain",
+      "ci-audit",
+      "context-restore",
+      "context-save",
+      "eval-plan",
+      "health",
+      "learn",
+      "retro",
+      "runaway-stopper",
+      "ubicloud"
+    ],
+    "dev-tools": [
+      "claude-code",
+      "codex",
+      "deslop-shared-libs",
+      "devex-review",
+      "diagram",
+      "digital-twin",
+      "document-generate",
+      "guard",
+      "make-pdf",
+      "plan-devex-review",
+      "plan-tune",
+      "port",
+      "qa-only",
+      "spec",
+      "test-audit",
+      "write-skill"
+    ],
+    "gbrain": [
+      "setup-gbrain",
+      "sync-gbrain"
+    ]
+  }
 }

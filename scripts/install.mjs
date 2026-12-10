@@ -5,7 +5,7 @@
 //   node scripts/install.mjs --harness claude,codex  several harnesses (or --harness all)
 //   node scripts/install.mjs --project .             into ./.claude/skills (or ./.agents/skills)
 //   node scripts/install.mjs --source p,a            only pstack and astack skills (stack router always included)
-//   node scripts/install.mjs --skill tdd,adhd        only these skills (plus the stack router)
+//   node scripts/install.mjs --skill tdd,decision-card  only these skills (plus the stack router)
 //   node scripts/install.mjs --no-gstack             skip gstack
 //   node scripts/install.mjs --gstack-latest         gstack at upstream main instead of the pinned ref
 //   node scripts/install.mjs --gstack-args "--pack core"   extra flags for gstack ./setup
@@ -44,6 +44,7 @@ const DRY = args['dry-run'];
 const harnesses = readJson('profiles/harnesses.json');
 delete harnesses._source;
 const upstreams = readJson('profiles/upstreams.json');
+const dedupe = readJson('profiles/dedupe.json');
 const prefixToKey = Object.fromEntries(Object.entries(upstreams).filter(([, c]) => c.prefix).map(([k, c]) => [c.prefix, k]));
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const log = (...m) => console.log(...m);
@@ -200,11 +201,34 @@ function installGstack() {
   if (spawnSync('bun', ['--version']).status !== 0 && !DRY) {
     throw new Error('gstack needs Bun 1.0+ (https://bun.sh). Install it, then re-run, or pass --no-gstack.');
   }
+  const selection = gstackSelection(dir);
   const extra = args['gstack-args'] ? args['gstack-args'].split(/\s+/).filter(Boolean) : [];
   for (const host of hosts) {
-    log(`gstack: ./setup --host ${host} ${extra.join(' ')}`.trim());
-    if (run('./setup', ['--host', host, ...extra], { cwd: dir }) !== 0) throw new Error(`gstack setup failed for host ${host}`);
+    const setupArgs = ['--host', host, ...selection, ...extra];
+    log(`gstack: ./setup ${setupArgs.join(' ')}`);
+    if (run('./setup', setupArgs, { cwd: dir }) !== 0) throw new Error(`gstack setup failed for host ${host}`);
   }
+  // gstack always links its own router; zstack's `stack` router replaces it (profiles/dedupe.json).
+  if (harnessNames.includes('claude')) {
+    for (const name of dedupe.gstack.removeAfterSetup) {
+      const p = path.join(rootFor('claude'), name);
+      if (DRY) { log(`  would remove duplicate ${p}`); continue; }
+      if (fs.existsSync(p)) { fs.rmSync(p, { recursive: true, force: true }); log(`gstack: removed duplicate ${name} (zstack's stack router replaces it)`); }
+    }
+  }
+}
+
+// --pack core --include <every other gstack skill except the duplicates zstack cuts>.
+function gstackSelection(dir) {
+  const registry = dir && fs.existsSync(path.join(dir, 'packs', 'skill-packs.json'))
+    ? Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'packs', 'skill-packs.json'), 'utf8')).packs)
+      .filter(([, p]) => p.skills).map(([k, p]) => [k, p.skills]))
+    : readJson('profiles/gstack-skills.json').packs;
+  const inPacks = new Set(dedupe.gstack.packs.flatMap((k) => registry[k] ?? []));
+  const exclude = new Set(dedupe.gstack.exclude);
+  const include = [...new Set(Object.values(registry).flat())]
+    .filter((s) => !inPacks.has(s) && !exclude.has(s)).sort();
+  return ['--pack', dedupe.gstack.packs.join(','), '--include', include.join(',')];
 }
 
 // ---------- go ----------

@@ -1,0 +1,41 @@
+{
+  "_source": "Install roots follow 3metajun/mstack profiles/harnesses.json (MIT). gstackHost is the value for gstack ./setup --host; null means gstack has no installer for that harness.",
+  "claude": {
+    "envDir": "HARNESS_SKILLS_CLAUDE_DIR",
+    "configEnv": "CLAUDE_CONFIG_DIR",
+    "user": [".claude", "skills"],
+    "project": [".claude", "skills"],
+    "agents": true,
+    "gstackHost": "claude"
+  },
+  "codex": {
+    "envDir": "HARNESS_SKILLS_CODEX_DIR",
+    "user": [".agents", "skills"],
+    "project": [".agents", "skills"],
+    "gstackHost": "codex"
+  },
+  "opencode": {
+    "envDir": "HARNESS_SKILLS_OPENCODE_DIR",
+    "user": [".agents", "skills"],
+    "project": [".agents", "skills"],
+    "gstackHost": "opencode"
+  },
+  "pi": {
+    "envDir": "HARNESS_SKILLS_PI_DIR",
+    "user": [".agents", "skills"],
+    "project": [".agents", "skills"],
+    "gstackHost": null
+  },
+  "grok": {
+    "envDir": "HARNESS_SKILLS_GROK_DIR",
+    "user": [".agents", "skills"],
+    "project": [".agents", "skills"],
+    "gstackHost": null
+  },
+  "antigravity": {
+    "envDir": "HARNESS_SKILLS_ANTIGRAVITY_DIR",
+    "user": [".gemini", "antigravity-cli", "skills"],
+    "project": [".agents", "skills"],
+    "gstackHost": "agy"
+  }
+}

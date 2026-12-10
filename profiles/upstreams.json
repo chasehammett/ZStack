@@ -1,0 +1,62 @@
+{
+  "gstack": {
+    "repo": "https://github.com/garrytan/gstack.git",
+    "ref": "521f99f4be3844fab312ca2ddd343261cfd746de",
+    "author": "Garry Tan",
+    "mode": "external",
+    "note": "Not vendored. install.mjs clones it at this ref and runs its own ./setup."
+  },
+  "pstack": {
+    "repo": "https://github.com/backnotprop/pstack.git",
+    "ref": "d2a8892eeb504f95287f25de77deb521706b704c",
+    "author": "Lauren Tan",
+    "canonical": "https://github.com/cursor/plugins/tree/main/pstack",
+    "mode": "vendor",
+    "prefix": "p",
+    "skills": { "from": "skills", "exclude": [] },
+    "agents": { "from": "agents" },
+    "note": "Harness-neutral mirror of cursor/plugins/pstack. Cursor-only automations/benny is left out."
+  },
+  "astack": {
+    "repo": "https://github.com/andthezhang/astack.git",
+    "ref": "e41ff41fe923edb1291e1b85a74a7ab5a01a29b5",
+    "author": "Andy Zhang",
+    "mode": "vendor",
+    "prefix": "a",
+    "skills": { "from": "skills", "exclude": ["astack"] },
+    "note": "The astack router is left out; skills/stack replaces it."
+  },
+  "mstack": {
+    "repo": "https://github.com/mayank-io/mstack.git",
+    "ref": "f1031ac54662e70934b66400c08138b67cc41daf",
+    "author": "Mayank Kumar",
+    "mode": "vendor",
+    "prefix": "m",
+    "skills": {
+      "pick": [
+        { "from": "plugins/dev/skills/code-review-iterative" },
+        { "from": "plugins/dev/skills/design-review-iterative" },
+        { "from": "plugins/dev/skills/safe-pause", "scripts": ["plugins/dev/scripts/pause_state.py"] },
+        { "from": "plugins/dev/skills/safe-resume", "scripts": ["plugins/dev/scripts/pause_state.py"] },
+        { "from": "plugins/dev/skills/complete-status" },
+        { "from": "plugins/dev/skills/decision-card", "scripts": ["plugins/dev/scripts/decision_card_check.py"] },
+        { "from": "plugins/dev/skills/finish-work-on-local-worktree" },
+        { "from": "plugins/dev/skills/explain-flows" },
+        { "from": "plugins/dev/skills/next-idea" },
+        { "from": "plugins/dev/skills/summarize-this-session" },
+        { "from": "plugins/ccimprove/skills/surface-usage-patterns" },
+        { "from": "plugins/ccimprove/skills/make-repeatable" },
+        { "from": "plugins/ccimprove/skills/clean-permissions" },
+        { "from": "plugins/think/skills/adhd" }
+      ]
+    },
+    "note": "Dev-workflow subset of mayank-io/mstack. Personal plugins (notes, portfolio, fetchers, vedic-chart, tabroom) are left out."
+  },
+  "mstack-installer": {
+    "repo": "https://github.com/3metajun/mstack.git",
+    "ref": "15fbf8c04ab5c9a0cd23896374d7311f3095b7b2",
+    "author": "3metaJun",
+    "mode": "reference",
+    "note": "No files vendored. profiles/harnesses.json takes its install roots from this repo's profiles/harnesses.json."
+  }
+}

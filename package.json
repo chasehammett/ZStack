@@ -1,0 +1,15 @@
+{
+  "name": "zstack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One router over gstack, pstack, astack and mstack agent skills, with a single installer.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "install-skills": "node scripts/install.mjs",
+    "validate": "node scripts/validate.mjs",
+    "sync": "node scripts/sync-upstream.mjs",
+    "test": "node --test tests/install.test.mjs"
+  }
+}
